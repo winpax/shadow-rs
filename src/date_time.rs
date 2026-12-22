@@ -1,6 +1,6 @@
 use crate::{Format, SdResult, ShadowError};
 
-pub struct DateTime(jiff::Zoned);
+pub struct DateTime(jiff::ZonedDateTime);
 
 pub(crate) const DEFINE_SOURCE_DATE_EPOCH: &str = "SOURCE_DATE_EPOCH";
 
@@ -22,7 +22,7 @@ pub fn now_date_time() -> DateTime {
             DateTime(
                 jiff::Timestamp::from_second(epoch)
                     .unwrap()
-                    .to_zoned(jiff::tz::TimeZone::UTC),
+                    .to_zoned_datetime(jiff::tz::TimeZone::UTC),
             )
         }
     }
@@ -35,17 +35,17 @@ impl Default for DateTime {
 }
 
 impl DateTime {
-    pub fn new(zoned: jiff::Zoned) -> Self {
+    pub fn new(zoned: jiff::ZonedDateTime) -> Self {
         Self(zoned)
     }
 
     pub fn now() -> Self {
-        Self(jiff::Zoned::now())
+        Self(jiff::ZonedDateTime::now())
     }
 
     pub fn timestamp_2_utc(time_stamp: i64) -> SdResult<Self> {
         let utc_time = jiff::Timestamp::from_second(time_stamp).map_err(ShadowError::new)?;
-        let zoned = utc_time.to_zoned(jiff::tz::TimeZone::UTC);
+        let zoned = utc_time.to_zoned_datetime(jiff::tz::TimeZone::UTC);
         Ok(DateTime::new(zoned))
     }
 
@@ -71,7 +71,7 @@ impl DateTime {
             }
         };
         let zoned = jiff::tz::TimeZone::fixed(offset)
-            .to_zoned(dt)
+            .to_zoned_datetime(dt)
             .map_err(ShadowError::new)?;
 
         Ok(DateTime::new(zoned))

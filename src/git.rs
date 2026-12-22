@@ -246,6 +246,7 @@ impl Git {
             let branch = reference
                 .shorthand()
                 .map(|x| x.trim().to_string())
+                .ok()
                 .or_else(command_current_branch)
                 .unwrap_or_default();
 
@@ -278,11 +279,11 @@ impl Git {
             let commit = reference.peel_to_commit().map_err(ShadowError::new)?;
 
             let author = commit.author();
-            if let Some(v) = author.email() {
+            if let Ok(v) = author.email() {
                 self.update_str(COMMIT_EMAIL, v.to_string());
             }
 
-            if let Some(v) = author.name() {
+            if let Ok(v) = author.name() {
                 self.update_str(COMMIT_AUTHOR, v.to_string());
             }
             let status_file = Self::git2_dirty_stage(&repo);
@@ -302,11 +303,11 @@ impl Git {
                 let date_time =
                     if let Ok(offset) = jiff::tz::Offset::from_seconds(offset_minutes * 60) {
                         let tz = jiff::tz::TimeZone::fixed(offset);
-                        DateTime::new(utc_time.to_zoned(tz))
+                        DateTime::new(utc_time.to_zoned_datetime(tz))
                     } else {
                         // Fallback to UTC if offset parsing fails
                         let tz = jiff::tz::TimeZone::UTC;
-                        DateTime::new(utc_time.to_zoned(tz))
+                        DateTime::new(utc_time.to_zoned_datetime(tz))
                     };
 
                 self.update_str(COMMIT_DATE, date_time.human_format());
@@ -327,7 +328,7 @@ impl Git {
             let mut staged_files = Vec::new();
 
             for status in statue.iter() {
-                if let Some(path) = status.path() {
+                if let Ok(path) = status.path() {
                     match status.status() {
                         git2::Status::CURRENT => (),
                         git2::Status::INDEX_NEW
@@ -454,8 +455,8 @@ pub mod git2_mod {
 
     pub fn git2_current_branch(repo: &Repository) -> Option<String> {
         repo.head()
-            .map(|x| x.shorthand().map(|x| x.to_string()))
-            .unwrap_or(None)
+            .and_then(|x| x.shorthand().map(|x| x.to_string()))
+            .ok()
     }
 }
 

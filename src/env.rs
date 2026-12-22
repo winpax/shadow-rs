@@ -258,7 +258,7 @@ mod dep_source_replace {
         } else {
             (DEP_REPLACE_NONE, input.len())
         };
-        format!("{}{}", &input.get(..index).unwrap_or_default(), val)
+        format!("{}{}", input.get(..index).unwrap_or_default(), val)
     }
 
     pub fn filter_cargo_tree(lines: Vec<&str>) -> String {

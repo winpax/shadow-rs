@@ -20,7 +20,7 @@ all-features = true
 [dependencies]
 const_format = { version = "0.2.22", default-features = false }
 is_debug     = { version = "1.1.0", default-features = false }
-jiff         = { version = "0.2", optional = true }
+jiff         = { version = "1.1", optional = true }
 
 #! Optional Dependencies:
 
